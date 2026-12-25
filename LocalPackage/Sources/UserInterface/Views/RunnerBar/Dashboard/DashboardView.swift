@@ -39,6 +39,9 @@ struct DashboardView: View {
                 memoryRingBuffer: store.memoryRingBuffer,
                 isPreview: store.isPreview
             )
+            if store.appBatteryUsage.isEnabled {
+                AppBatteryUsageCardView(store: store.appBatteryUsage)
+            }
             ForEach(store.customMetricsBundles) { customMetricsBundle in
                 CustomMetricsCardView(
                     customMetricsBundle: customMetricsBundle,

@@ -27,16 +27,30 @@ public struct URLClient: DependencyClient {
     public var stopAccessingSecurityScopedResource: @Sendable (URL) -> Void
 
     public static let liveValue = Self(
-        create: {
+        create: { data, options in
             var isStale = false
-            let url = try URL(resolvingBookmarkData: $0, options: $1, bookmarkDataIsStale: &isStale)
-            return (isStale, url)
+            do {
+                let url = try URL(resolvingBookmarkData: data, options: options, bookmarkDataIsStale: &isStale)
+                return (isStale, url)
+            } catch where options.contains(.withSecurityScope) {
+                let url = try URL(
+                    resolvingBookmarkData: data,
+                    options: options.subtracting(.withSecurityScope),
+                    bookmarkDataIsStale: &isStale
+                )
+                return (isStale, url)
+            }
         },
-        bookmarkData: {
-            try $0.bookmarkData(options: $1)
+        bookmarkData: { url, options in
+            do {
+                return try url.bookmarkData(options: options)
+            } catch where options.contains(.withSecurityScope) {
+                return try url.bookmarkData(options: options.subtracting(.withSecurityScope))
+            }
         },
         startAccessingSecurityScopedResource: {
             $0.startAccessingSecurityScopedResource()
+                || FileManager.default.isReadableFile(atPath: $0.path(percentEncoded: false))
         },
         stopAccessingSecurityScopedResource: {
             $0.stopAccessingSecurityScopedResource()

@@ -19,12 +19,16 @@
  */
 
 extension String {
+    static let batteryUsageHistory = "BATTERY_USAGE_HISTORY"
+    static let batteryUsagePowerFilter = "BATTERY_USAGE_POWER_FILTER"
+    static let batteryUsageTimeRange = "BATTERY_USAGE_TIME_RANGE"
     static let customMetricsConfiguration = "CUSTOM_METRICS_CONFIGURATION"
     static let customRunners = "CUSTOM_RUNNERS"
     static let hasShownOnboarding = "HAS_SHOWN_ONBOARDING"
     static let isFlippedHorizontally = "IS_FLIPPED_HORIZONTALLY"
     static let latestKnownRunnerReleasedDate = "LATEST_KNOWN_RUNNER_RELEASED_DATE"
     static let metricsBarConfiguration = "METRICS_BAR_CONFIGURATION"
+    static let monitorsAppBatteryUsage = "MONITORS_APP_BATTERY_USAGE"
     static let notifiesNewRunners = "NOTIFIES_NEW_RUNNERS"
     static let runnerID = "RUNNER_ID"
     static let speedDecreasesUnderLoad = "SPEED_DECREASES_UNDER_LOAD"

@@ -119,6 +119,33 @@ public struct UserDefaultsRepository: Sendable {
         nonmutating set { userDefaultsClient.set(newValue, .latestKnownRunnerReleasedDate) }
     }
 
+    public var monitorsAppBatteryUsage: Bool {
+        get { userDefaultsClient.bool(.monitorsAppBatteryUsage) }
+        nonmutating set { userDefaultsClient.set(newValue, .monitorsAppBatteryUsage) }
+    }
+
+    public var batteryUsageTimeRange: BatteryUsageTimeRange {
+        get {
+            guard let rawValue = userDefaultsClient.string(.batteryUsageTimeRange),
+                  let value = BatteryUsageTimeRange(rawValue: rawValue) else {
+                return .default
+            }
+            return value
+        }
+        nonmutating set { userDefaultsClient.set(newValue.rawValue, .batteryUsageTimeRange) }
+    }
+
+    public var batteryUsagePowerFilter: BatteryUsagePowerFilter {
+        get {
+            guard let rawValue = userDefaultsClient.string(.batteryUsagePowerFilter),
+                  let value = BatteryUsagePowerFilter(rawValue: rawValue) else {
+                return .default
+            }
+            return value
+        }
+        nonmutating set { userDefaultsClient.set(newValue.rawValue, .batteryUsagePowerFilter) }
+    }
+
     public init(_ userDefaultsClient: UserDefaultsClient) {
         self.userDefaultsClient = userDefaultsClient
         if ProcessInfo.needsResetUserDefaults {
@@ -131,6 +158,7 @@ public struct UserDefaultsRepository: Sendable {
             .usesAccentColor: false,
             .updateInterval: UpdateInterval.default.rawValue,
             .notifiesNewRunners: true,
+            .monitorsAppBatteryUsage: true,
         ])
         if ProcessInfo.needsShowAllData {
             showAllData()

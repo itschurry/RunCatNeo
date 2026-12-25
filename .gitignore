@@ -12,4 +12,6 @@ xcuserdata/
 
 # Test
 DerivedData/
+.derived-data/
+dist/
 TestResults/

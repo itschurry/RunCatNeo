@@ -36,6 +36,9 @@ public struct AppState: Sendable {
     public var runnerBundleLists = AsyncStreamBundle<[RunnerBundle]>()
     public var runnerBundles = AsyncStreamBundle<RunnerBundle>()
     public var runnerSpeeds = AsyncStreamBundle<Float>()
+    public var batteryUsageHistory = BatteryUsageHistory()
+    public var batteryUsageRuntimeState = BatteryUsageRuntimeState()
+    public var batteryUsageUpdates = AsyncStreamBundle<Void>()
 
     init(
         name: String = "",

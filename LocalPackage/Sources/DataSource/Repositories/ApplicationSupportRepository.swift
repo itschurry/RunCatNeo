@@ -79,6 +79,28 @@ public struct ApplicationSupportRepository: Sendable {
         try dataClient.write(data, fileURL)
     }
 
+    public func loadBatteryUsageHistory() -> BatteryUsageHistory {
+        let fileURL = appDirectoryURL
+            .appending(path: String.batteryUsageHistory)
+            .appendingPathExtension(for: .json)
+        guard fileManagerClient.fileExists(fileURL.path(percentEncoded: false)),
+              let data = try? dataClient.read(fileURL),
+              let history = try? JSONDecoder().decode(BatteryUsageHistory.self, from: data) else {
+            return BatteryUsageHistory()
+        }
+        return history
+    }
+
+    public func saveBatteryUsageHistory(_ history: BatteryUsageHistory) throws {
+        let fileURL = appDirectoryURL
+            .appending(path: String.batteryUsageHistory)
+            .appendingPathExtension(for: .json)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = try encoder.encode(history)
+        try dataClient.write(data, fileURL)
+    }
+
     public func loadData(directory: String, fileName: String, fileType: UTType) -> Data? {
         let fileURL = appDirectoryURL
             .appending(path: directory)

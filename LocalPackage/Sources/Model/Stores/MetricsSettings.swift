@@ -34,6 +34,7 @@ public final class MetricsSettings: Composable {
     public var showsMetricsBar: Bool
     public var showingMetricsBarNotesSheet: Bool
     public var systemMetricsConfiguration: SystemMetricsConfiguration
+    public var monitorsAppBatteryUsage: Bool
     public let customMetricsSettings: CustomMetricsSettings
     public let action: (Action) async -> Void
 
@@ -42,6 +43,7 @@ public final class MetricsSettings: Composable {
         showsMetricsBar: Bool? = nil,
         showingMetricsBarNotesSheet: Bool = false,
         systemMetricsConfiguration: SystemMetricsConfiguration? = nil,
+        monitorsAppBatteryUsage: Bool? = nil,
         customMetricsSettings: CustomMetricsSettings? = nil,
         action: @escaping (Action) async -> Void = { _ in }
     ) {
@@ -52,6 +54,7 @@ public final class MetricsSettings: Composable {
         self.showsMetricsBar = showsMetricsBar ?? userDefaultsRepository.showsMetricsBar
         self.showingMetricsBarNotesSheet = showingMetricsBarNotesSheet
         self.systemMetricsConfiguration = systemMetricsConfiguration ?? userDefaultsRepository.systemMetricsConfiguration
+        self.monitorsAppBatteryUsage = monitorsAppBatteryUsage ?? userDefaultsRepository.monitorsAppBatteryUsage
         weak var weakSelf: MetricsSettings? = nil
         self.customMetricsSettings = customMetricsSettings ??
             .init(appDependencies, action: { await weakSelf?.send(.customMetricsSettings($0)) })
@@ -118,6 +121,11 @@ public final class MetricsSettings: Composable {
             systemMetricsService.toggleSystemMetricsActivation(type: type, isOn: isOn)
             systemMetricsService.emitConfigurationChange()
 
+        case let .monitorAppBatteryUsageToggleSwitched(isOn):
+            monitorsAppBatteryUsage = isOn
+            userDefaultsRepository.monitorsAppBatteryUsage = isOn
+            systemMetricsService.emitConfigurationChange()
+
         case .customMetricsSettings:
             return
         }
@@ -125,6 +133,7 @@ public final class MetricsSettings: Composable {
 
     private func refreshSystemMetricsConfiguration() {
         systemMetricsConfiguration = userDefaultsRepository.systemMetricsConfiguration
+        monitorsAppBatteryUsage = userDefaultsRepository.monitorsAppBatteryUsage
     }
 
     public enum Action: Sendable {
@@ -134,6 +143,7 @@ public final class MetricsSettings: Composable {
         case changedMyMindButtonTapped
         case showButtonTapped
         case monitorSystemMetricsToggleSwitched(SystemInfoType, Bool)
+        case monitorAppBatteryUsageToggleSwitched(Bool)
         case customMetricsSettings(CustomMetricsSettings.Action)
     }
 }

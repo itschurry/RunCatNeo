@@ -39,6 +39,7 @@ public final class Dashboard: Composable {
     public var displayedDate: Date
     public let isPreview = ProcessInfo.isPreview
     public let dashboardMenu: DashboardMenu
+    public let appBatteryUsage: AppBatteryUsageStore
     public let action: (Action) async -> Void
 
     public init(
@@ -50,6 +51,7 @@ public final class Dashboard: Composable {
         customMetricsBundles: [CustomMetricsBundle] = [],
         displayedDate: Date? = nil,
         dashboardMenu: DashboardMenu? = nil,
+        appBatteryUsage: AppBatteryUsageStore? = nil,
         action: @escaping (Action) async -> Void =  { _ in }
     ) {
         self.appStateClient = appDependencies.appStateClient
@@ -64,6 +66,8 @@ public final class Dashboard: Composable {
         weak var weakSelf: Dashboard? = nil
         self.dashboardMenu = dashboardMenu ??
             .init(appDependencies, action: { await weakSelf?.send(.dashboardMenu($0)) })
+        self.appBatteryUsage = appBatteryUsage ??
+            .init(appDependencies, action: { await weakSelf?.send(.appBatteryUsage($0)) })
         self.action = action
         weakSelf = self
     }
@@ -88,7 +92,7 @@ public final class Dashboard: Composable {
             task?.cancel()
             task = nil
 
-        case .dashboardMenu:
+        case .dashboardMenu, .appBatteryUsage:
             return
         }
     }
@@ -104,5 +108,6 @@ public final class Dashboard: Composable {
         case viewAppeared(String)
         case viewDisappeared
         case dashboardMenu(DashboardMenu.Action)
+        case appBatteryUsage(AppBatteryUsageStore.Action)
     }
 }

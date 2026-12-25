@@ -59,6 +59,12 @@ struct MetricsSettingsView: View {
                     Text("enableBatteryStatusMonitoring", bundle: .module)
                 }
                 Toggle(isOn: Binding<Bool>(
+                    get: { store.monitorsAppBatteryUsage },
+                    asyncSet: { await store.send(.monitorAppBatteryUsageToggleSwitched($0)) }
+                )) {
+                    Text("enableAppBatteryUsageMonitoring", tableName: "BatteryUsage", bundle: .module)
+                }
+                Toggle(isOn: Binding<Bool>(
                     get: { store.systemMetricsConfiguration.monitorsNetwork },
                     asyncSet: { await store.send(.monitorSystemMetricsToggleSwitched(.network, $0)) }
                 )) {

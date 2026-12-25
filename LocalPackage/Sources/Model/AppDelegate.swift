@@ -39,6 +39,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         let systemInfoObserverClient = appDependencies.systemInfoObserverClient
         let customMetricsService = CustomMetricsService(appDependencies)
         let systemMetricsService = SystemMetricsService(appDependencies)
+        let batteryUsageService = BatteryUsageService(appDependencies)
         let runnerAnnouncementService = RunnerAnnouncementService(appDependencies)
         let runnerService = RunnerService(appDependencies)
         Task {
@@ -48,6 +49,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                     for await _ in publisher.values {
                         customMetricsService.stopMonitoring()
                         systemMetricsService.stopMonitoring()
+                        batteryUsageService.handleSleep()
                     }
                 }
                 group.addTask {
@@ -73,12 +75,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                     let stream = systemInfoObserverClient.systemInfoStream()
                     for await value in stream {
                         systemMetricsService.updateMetrics(from: value)
+                        batteryUsageService.recordSample(from: value.batteryInfo)
                         runnerService.updateRunnerSpeed(from: value.cpuInfo)
                     }
                 }
             }
         }
         logService.notice(.launchApp)
+        batteryUsageService.setup()
         customMetricsService.startMonitoring()
         systemMetricsService.startMonitoring()
         do {
@@ -89,6 +93,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
+        BatteryUsageService(appDependencies).flushHistory()
         CustomMetricsService(appDependencies).stopMonitoring()
         SystemMetricsService(appDependencies).stopMonitoring()
     }
